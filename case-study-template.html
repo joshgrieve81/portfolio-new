@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="view-transition" content="same-origin">
+  <title>Case Study — Josh Grieve</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  
+  <script src="components/global-nav.js"></script>
+
+  <style>
+    /* CSS variables and resets copied from index.html */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --color-bg: #0E0E0C;
+      --color-fg: #F5F4F0;
+      --color-fg-muted: #8A8A85;
+      --color-fg-dim: #5A5A55;
+      --color-fg-faint: #3A3A35;
+      --color-accent: #C6FF3D;
+      --color-border: rgba(245,244,240,0.15);
+
+      --font-display: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      --font-body: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-expo-in-out: cubic-bezier(0.87, 0, 0.13, 1);
+      --ease-power2: cubic-bezier(0.4, 0, 0.2, 1);
+
+      --edge: 32px;
+    }
+
+    html, body {
+      background: var(--color-bg);
+      color: var(--color-fg);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      cursor: none;
+    }
+
+    html { overflow-x: clip; }
+    body { overflow-x: clip; }
+
+    @media (pointer: coarse) {
+      html, body { cursor: auto; }
+    }
+
+    /* CURSOR */
+    .cursor {
+      position: fixed;
+      top: 0; left: 0;
+      width: 8px; height: 8px;
+      background: var(--color-accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      mix-blend-mode: difference;
+      will-change: transform;
+    }
+
+    .cursor-ring {
+      position: fixed;
+      top: 0; left: 0;
+      width: 40px; height: 40px;
+      border: 1px solid var(--color-accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      opacity: 0.4;
+      will-change: transform;
+      transition: width 0.5s var(--ease-expo-out),
+                  height 0.5s var(--ease-expo-out),
+                  opacity 0.4s var(--ease-expo-out),
+                  border-color 0.4s var(--ease-expo-out);
+    }
+
+    .cursor-ring.hover {
+      width: 80px; height: 80px;
+      opacity: 0.15;
+      border-color: var(--color-fg);
+    }
+
+    @media (pointer: coarse) {
+      .cursor, .cursor-ring { display: none !important; }
+    }
+
+    /* NAV */
+    .hero-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 20px var(--edge);
+      z-index: 50;
+      mix-blend-mode: difference;
+    }
+
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      line-height: 1;
+      white-space: nowrap;
+      flex-shrink: 0;
+      text-decoration: none;
+    }
+
+    .nav-desc {
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      line-height: 1.3;
+      max-width: 216px;
+    }
+
+    .nav-email {
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      line-height: 1;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .nav-menu {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      height: 30px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      user-select: none;
+      text-decoration: none;
+    }
+    
+    /* CASE STUDY HERO */
+    .cs-hero {
+      padding: 200px var(--edge) 80px;
+      min-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .cs-title {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(56px, 9vw, 160px);
+      line-height: 0.88;
+      letter-spacing: -0.05em;
+      text-transform: uppercase;
+      color: var(--color-fg);
+      margin-bottom: 80px;
+      opacity: 0;
+      transform: translateY(40px);
+    }
+    
+    .cs-meta {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      border-top: 1px solid var(--color-border);
+      padding-top: 24px;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    
+    .cs-meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    
+    .cs-meta-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-fg-dim);
+    }
+    
+    .cs-meta-value {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--color-fg);
+    }
+
+    /* HERO IMAGE */
+    .cs-hero-image-wrap {
+      padding: 0 var(--edge);
+      margin-bottom: 120px;
+    }
+    
+    .cs-hero-image {
+      width: 100%;
+      height: 80vh;
+      background: #1a1a1a;
+      overflow: hidden;
+      border-radius: 4px;
+    }
+    
+    .cs-hero-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.05); /* for parallax */
+      view-transition-name: hero-image;
+    }
+
+    /* CONTENT BLOCKS */
+    .cs-section {
+      padding: 80px var(--edge);
+      display: grid;
+      grid-template-columns: 4fr 8fr;
+      gap: 80px;
+      border-top: 1px solid var(--color-border);
+    }
+    
+    .cs-section-title {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: var(--color-fg-muted);
+      position: sticky;
+      top: 120px;
+    }
+    
+    .cs-section-content {
+      font-family: var(--font-body);
+      font-size: clamp(24px, 3vw, 42px);
+      line-height: 1.38;
+      letter-spacing: -0.02em;
+      color: var(--color-fg);
+    }
+    
+    .cs-section-content p {
+      margin-bottom: 40px;
+      opacity: 0.2; /* For scroll reveal */
+    }
+    
+    .cs-section-content p:last-child {
+      margin-bottom: 0;
+    }
+    
+    /* MEDIA GRID */
+    .cs-media-grid {
+      padding: 40px var(--edge) 120px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    
+    .cs-media-item {
+      background: #1a1a1a;
+      aspect-ratio: 4/3;
+      overflow: hidden;
+      border-radius: 4px;
+    }
+    
+    .cs-media-item.full {
+      grid-column: 1 / -1;
+      aspect-ratio: 16/9;
+    }
+    
+    .cs-media-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* FOOTER */
+    .footer-bar {
+      padding: 64px var(--edge);
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-fg-dim);
+      border-top: 1px solid var(--color-border);
+      margin-top: 80px;
+    }
+
+    /* NOISE */
+    @keyframes grain {
+      0%   { transform: translate(0, 0); }
+      10%  { transform: translate(-5%, -5%); }
+      20%  { transform: translate(-10%, 5%); }
+      30%  { transform: translate(5%, -10%); }
+      40%  { transform: translate(-5%, 15%); }
+      50%  { transform: translate(-10%, 5%); }
+      60%  { transform: translate(15%, 0); }
+      70%  { transform: translate(0, 10%); }
+      80%  { transform: translate(-15%, 0); }
+      90%  { transform: translate(10%, 5%); }
+      100% { transform: translate(0, 0); }
+    }
+
+    .noise {
+      position: fixed;
+      top: -100%;
+      left: -100%;
+      width: 300%;
+      height: 300%;
+      z-index: 9000;
+      pointer-events: none;
+      opacity: 0.21;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 256px 256px;
+      animation: grain 0.4s steps(1) infinite;
+    }
+
+    @media (max-width: 768px) {
+      :root { --edge: 20px; }
+      .cs-meta {
+        grid-template-columns: 1fr 1fr;
+        gap: 32px 16px;
+      }
+      .cs-section {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+      .cs-section-title {
+        position: static;
+        font-size: 18px;
+      }
+      .cs-media-grid {
+        grid-template-columns: 1fr;
+      }
+      .cs-hero-image {
+        height: 50vh;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="noise"></div>
+  <div class="cursor"></div>
+  <div class="cursor-ring"></div>
+
+  <global-nav button-text="Close" button-href="index.html"></global-nav>
+
+  <main>
+    <section class="cs-hero">
+      <h1 class="cs-title">Project Name</h1>
+      <div class="cs-meta">
+        <div class="cs-meta-item">
+          <span class="cs-meta-label">Client</span>
+          <span class="cs-meta-value">Client Name</span>
+        </div>
+        <div class="cs-meta-item">
+          <span class="cs-meta-label">Year</span>
+          <span class="cs-meta-value">2023</span>
+        </div>
+        <div class="cs-meta-item">
+          <span class="cs-meta-label">Role</span>
+          <span class="cs-meta-value">Lead Designer</span>
+        </div>
+        <div class="cs-meta-item">
+          <span class="cs-meta-label">Services</span>
+          <span class="cs-meta-value">UX, UI, Strategy</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="cs-hero-image-wrap">
+      <div class="cs-hero-image">
+        <img src="Images/Work/Netgear TNS/Insitu Netgear TNS State 1.jpg" alt="Hero Image">
+      </div>
+    </div>
+
+    <section class="cs-section">
+      <div class="cs-section-title">Overview</div>
+      <div class="cs-section-content">
+        <p class="reveal-text">This is a paragraph detailing the overview of the project. It uses the beautiful display font specified in the index page to create a highly readable, premium feel.</p>
+        <p class="reveal-text">We approached this problem by thinking about the system holistically, ensuring that every touchpoint felt human and connected.</p>
+      </div>
+    </section>
+
+    <div class="cs-media-grid">
+      <div class="cs-media-item full">
+        <img src="Images/Work/KBB Deal Advisor/Insitu Template Single Device Hero.png" alt="Full width media">
+      </div>
+      <div class="cs-media-item">
+        <img src="Images/Work/Dolly/MDC Quest PDP Hero.jpg" alt="Half width media 1">
+      </div>
+      <div class="cs-media-item">
+        <!-- Placeholder for image -->
+        <div style="width:100%; height:100%; background:#2c2c2a;"></div>
+      </div>
+    </div>
+
+    <section class="cs-section">
+      <div class="cs-section-title">Solution</div>
+      <div class="cs-section-content">
+        <p class="reveal-text">By establishing a robust design system, we were able to scale the experience across multiple platforms and devices without sacrificing quality.</p>
+      </div>
+    </section>
+
+    <div class="footer-bar">
+      <span>Good</span>
+      <span>Strategy</span>
+      <span>Craft</span>
+    </div>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <script>
+    (function() {
+      gsap.registerPlugin(ScrollTrigger);
+
+      var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* Cursor */
+      var cursorDot = document.querySelector('.cursor');
+      var cursorRing = document.querySelector('.cursor-ring');
+      var cx = -100, cy = -100, rx = -100, ry = -100, tx = -100, ty = -100;
+
+      if (!window.matchMedia('(pointer: coarse)').matches && !prefersReduced) {
+        document.addEventListener('mousemove', function(e) { tx = e.clientX; ty = e.clientY; });
+
+        function tickCursor() {
+          cx += (tx - cx) * 0.18;
+          cy += (ty - cy) * 0.18;
+          cursorDot.style.transform = 'translate3d(' + (cx - 4) + 'px,' + (cy - 4) + 'px,0)';
+          rx += (tx - rx) * 0.09;
+          ry += (ty - ry) * 0.09;
+          var rs = cursorRing.classList.contains('hover') ? 40 : 20;
+          cursorRing.style.transform = 'translate3d(' + (rx - rs) + 'px,' + (ry - rs) + 'px,0)';
+          requestAnimationFrame(tickCursor);
+        }
+        tickCursor();
+
+        document.querySelectorAll('[data-cursor], a').forEach(function(el) {
+          el.addEventListener('mouseenter', function() { cursorRing.classList.add(el.dataset.cursor || 'hover'); });
+          el.addEventListener('mouseleave', function() { cursorRing.className = 'cursor-ring'; });
+        });
+      }
+
+      /* Hero Animation */
+      var tl = gsap.timeline();
+      
+      tl.to('.cs-title', {
+        opacity: 1,
+        y: 0,
+        duration: 1,
+        ease: 'power3.out',
+        delay: 0.2
+      });
+
+      tl.to('.cs-meta', {
+        opacity: 1,
+        y: 0,
+        duration: 0.8,
+        ease: 'power2.out'
+      }, '-=0.6');
+
+      /* Parallax Hero Image */
+      gsap.to('.cs-hero-image img', {
+        yPercent: 15,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.cs-hero-image-wrap',
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: true
+        }
+      });
+
+      /* Text Reveal Animation */
+      document.querySelectorAll('.reveal-text').forEach(function(p) {
+        gsap.to(p, {
+          opacity: 1,
+          scrollTrigger: {
+            trigger: p,
+            start: 'top 85%',
+            end: 'top 50%',
+            scrub: true
+          }
+        });
+      });
+
+      /* Media Fade In */
+      document.querySelectorAll('.cs-media-item').forEach(function(item) {
+        gsap.fromTo(item, 
+          { opacity: 0, y: 40 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.8,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: item,
+              start: 'top 85%',
+              toggleActions: 'play none none none'
+            }
+          }
+        );
+      });
+
+    })();
+  </script>
+
+</body>
+</html>

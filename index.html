@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="view-transition" content="same-origin">
+  <title>Josh Grieve — Senior Product Designer</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <script src="components/global-nav.js"></script>
+
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --color-bg: #0E0E0C;
+      --color-fg: #F5F4F0;
+      --color-fg-muted: #8A8A85;
+      --color-fg-dim: #5A5A55;
+      --color-fg-faint: #3A3A35;
+      --color-accent: #C6FF3D;
+      --color-border: rgba(245,244,240,0.15);
+
+      --font-display: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      --font-body: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-expo-in-out: cubic-bezier(0.87, 0, 0.13, 1);
+      --ease-power2: cubic-bezier(0.4, 0, 0.2, 1);
+
+      --edge: 32px;
+    }
+
+    html, body {
+      background: var(--color-bg);
+      color: var(--color-fg);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      cursor: none;
+    }
+
+    /* overflow-x: clip instead of hidden — clips without creating a scroll
+       container, so position:sticky works correctly on child elements. */
+    html { overflow-x: clip; }
+    body { overflow-x: clip; }
+
+    :focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+
+    @media (pointer: coarse) {
+      html, body { cursor: auto; }
+    }
+
+    /* ═══════════════════════════════════
+       CUSTOM CURSOR
+    ═══════════════════════════════════ */
+    .cursor {
+      position: fixed;
+      top: 0; left: 0;
+      width: 8px; height: 8px;
+      background: var(--color-accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      mix-blend-mode: difference;
+      will-change: transform;
+    }
+
+    .cursor-ring {
+      position: fixed;
+      top: 0; left: 0;
+      width: 40px; height: 40px;
+      border: 1px solid var(--color-accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      opacity: 0.4;
+      will-change: transform;
+      transition: width 0.5s var(--ease-expo-out),
+                  height 0.5s var(--ease-expo-out),
+                  opacity 0.4s var(--ease-expo-out),
+                  border-color 0.4s var(--ease-expo-out);
+    }
+
+    .cursor-ring.hover {
+      width: 80px; height: 80px;
+      opacity: 0.15;
+      border-color: var(--color-fg);
+    }
+
+    @media (pointer: coarse) {
+      .cursor, .cursor-ring { display: none !important; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cursor, .cursor-ring { display: none !important; }
+      html, body { cursor: auto; }
+    }
+
+
+    /* ═══════════════════════════════════
+       NAV
+    ═══════════════════════════════════ */
+    .hero-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 20px var(--edge);
+      z-index: 50;
+      mix-blend-mode: difference;
+    }
+
+    /* Hidden until JS intro animates them in */
+    .hero-nav > * {
+      opacity: 0;
+    }
+
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      line-height: 1;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .nav-desc {
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      line-height: 1.3;
+      max-width: 216px;
+    }
+
+    .nav-email {
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .nav-menu {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      height: 30px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    /* ═══════════════════════════════════
+       HERO
+    ═══════════════════════════════════ */
+    .hero-section {
+      position: relative;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding: 120px var(--edge) 80px;
+      z-index: 10;
+      background: #0E0E0C;
+    }
+
+    .hero-video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+
+    /* Base overlay — bottom vignette + global tint */
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background-image:
+        linear-gradient(180deg, rgba(0,0,0,0) 74.625%, rgba(0,0,0,0.22) 100%),
+        linear-gradient(90deg, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.2) 100%);
+    }
+
+    /* Covers the hero on load — faded out by JS intro, kept at 0 during scroll */
+    .hero-color-fade {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: #0E0E0C;
+      opacity: 1;
+      pointer-events: none;
+    }
+
+    /* Top darkening — multiply blend */
+    .hero-overlay-top {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      mix-blend-mode: multiply;
+      background: linear-gradient(180deg, #000A14 0%, #888888 30%, #ffffff 55%);
+    }
+
+    /* Sequence canvas — inside hero, above video (z:0), below overlays (z:2-4) and text (z:6) */
+    #seqCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 6;
+      width: 100%;
+    }
+
+    .hero-tagline {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(22px, 2.917vw, 56px);
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      color: #ffffff;
+      max-width: 12.4em;
+    }
+
+    /* Each word animates independently */
+    .hero-word {
+      display: inline-block;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    /* Fixed to viewport — stays locked at bottom-right throughout hero sequence */
+    .hero-learn-more-wrap {
+      position: fixed;
+      bottom: 80px;
+      right: var(--edge);
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    .hero-learn-more {
+      font-family: var(--font-display);
+      font-size: clamp(18px, 1.8vw, 24px);
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      color: #e4e4e4;
+      border-bottom: 1px solid #e4e4e4;
+      padding-bottom: 8px;
+      white-space: nowrap;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
+    .lm-word {
+      display: inline-block;
+      opacity: 0;
+    }
+
+    .hero-learn-more:hover { opacity: 0.7 !important; }
+
+    /* ═══════════════════════════════════
+       SELECTED WORK
+    ═══════════════════════════════════ */
+    .work-section {
+      position: relative;
+      height: 370vh;
+      background: transparent;
+      overflow: visible;
+      z-index: 15;
+    }
+
+    /* Heading: CSS sticky — compositor-handled, zero jitter. */
+    .work-heading {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(56px, 9vw, 160px);
+      line-height: 0.88;
+      letter-spacing: -0.05em;
+      text-transform: uppercase;
+      text-align: center;
+      color: var(--color-fg);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .work-heading .wh-line {
+      display: block;
+    }
+
+    .work-heading .wh-text {
+      display: block;
+      opacity: 0;
+    }
+
+    /* Project cards — absolutely positioned, depth-layered */
+    .work-card {
+      position: absolute;
+      will-change: transform;
+    }
+
+    .work-card[data-card="0"] { width: 22vw; left: 2.5vw;  top: 100vh; z-index: 3; }
+    .work-card[data-card="1"] { width: 25vw; left: 5vw;    top: 230vh; z-index: 4; }
+    .work-card[data-card="2"] { width: 31vw; left: 33vw;   top: 175vh; z-index: 6; }
+    .work-card[data-card="3"] { width: 27vw; left: 56vw;   top: 265vh; z-index: 7; }
+    .work-card[data-card="4"] { width: 21vw; right: 2.5vw; top: 160vh; z-index: 3; }
+
+    .work-card-top {
+      margin-bottom: 10px;
+    }
+
+    .work-card-client {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--color-fg-muted);
+      margin-bottom: 5px;
+    }
+
+    .work-card-desc {
+      font-family: var(--font-display);
+      font-size: clamp(17px, 1.5vw, 22px);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      color: var(--color-fg);
+    }
+
+    .card-word {
+      display: inline-block;
+    }
+
+    .work-card-image {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      width: 100%;
+      background: transparent;
+      overflow: hidden;
+    }
+
+    .work-card-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border: none;
+      outline: none;
+    }
+
+
+    .work-card-bottom {
+      margin-top: 10px;
+    }
+
+    .work-card-cta {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      color: var(--color-fg-muted);
+    }
+
+    /* ═══════════════════════════════════
+       APPROACH
+    ═══════════════════════════════════ */
+    .approach-section {
+      padding: 18vh var(--edge) 28vh;
+      min-height: 180vh;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .approach-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+
+    /* Heading column — GSAP will pin the heading inside here */
+    .approach-heading-col {
+      /* intentionally unstyled — GSAP owns the pin */
+    }
+
+    .approach-heading {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(56px, 8vw, 140px);
+      line-height: 0.88;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      color: var(--color-fg);
+    }
+
+    .approach-line {
+      display: block;
+      overflow: hidden;
+    }
+
+    .approach-text {
+      display: block;
+      opacity: 0;
+    }
+
+    /* Body wrap: sticky keeps it in the viewport for the full section scroll */
+    .approach-body-wrap {
+      padding-top: 18vh;
+      position: sticky;
+      top: 12vh;
+      align-self: start;
+    }
+
+    /* Inner: positioning context — ghost and type share exact same origin */
+    .approach-body-inner {
+      position: relative;
+    }
+
+    .approach-body-ghost,
+    .approach-body-type {
+      font-family: var(--font-body);
+      font-size: clamp(28px, 3.4vw, 56px);
+      line-height: 1.38;
+      letter-spacing: -0.02em;
+      margin: 0;
+      padding: 0;
+    }
+
+    .approach-body-ghost {
+      color: var(--color-fg);
+      opacity: 0.1;
+      user-select: none;
+      display: block;
+    }
+
+    /* Type layer: absolutely on top of ghost — same origin, guaranteed alignment */
+    .approach-body-type {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      color: var(--color-fg);
+    }
+
+
+    .approach-skills-label {
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      font-weight: 500;
+      font-size: clamp(10px, 0.85vw, 13px);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--color-fg-muted);
+      margin: 80px 0 10px;
+      padding: 0;
+      opacity: 0;
+    }
+
+    .approach-skills {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--color-border);
+      opacity: 0;
+    }
+
+    .approach-skill-item {
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      font-weight: 500;
+      font-size: clamp(16px, 1.5vw, 22px);
+      letter-spacing: -0.01em;
+      color: var(--color-fg);
+      padding: 16px 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    @media (max-width: 768px) {
+      .approach-inner {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+      .approach-section {
+        padding: 80px var(--edge) 120px;
+        min-height: auto;
+      }
+      .approach-body-wrap {
+        padding-top: 0;
+        position: static;
+      }
+      .approach-skills {
+        margin-top: 48px;
+      }
+    }
+
+    /* ═══════════════════════════════════
+       TRUSTED BY
+    ═══════════════════════════════════ */
+    .trusted-section {
+      padding: 18vh 0 18vh;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .trusted-inner {
+      padding: 0 var(--edge);
+      margin-bottom: 10vh;
+    }
+
+    /* Matches hero-tagline styling, uses CSS-var colors for dark/light crossfade */
+    .ts-tagline {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(22px, 2.917vw, 56px);
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      color: var(--color-fg);
+      max-width: 14em;
+    }
+
+    .ts-word {
+      display: inline-block;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    /* Marquee — full bleed, no horizontal padding */
+    .marquee-wrap {
+      overflow: hidden;
+      padding-top: 10vh;
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee-scroll 32s linear infinite;
+    }
+
+    .marquee-set {
+      display: flex;
+      align-items: center;
+      gap: clamp(80px, 10vw, 160px);
+      padding-right: clamp(80px, 10vw, 160px);
+    }
+
+    .logo-img {
+      display: block;
+      height: clamp(64px, 8vw, 120px);
+      width: auto;
+      flex-shrink: 0;
+      object-fit: contain;
+      filter: brightness(0) invert(1);
+      opacity: 0.9;
+    }
+
+    @keyframes marquee-scroll {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    @media (max-width: 768px) {
+      .ts-tagline {
+        font-size: clamp(26px, 6.5vw, 42px);
+      }
+    }
+
+    /* Site Footer — sits sticky at bottom, behind main — main acts as curtain */
+    main {
+      position: relative;
+      z-index: 1;
+      background: var(--color-bg);
+      border-radius: 0 0 20px 20px;
+    }
+
+    .site-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 0;
+      padding: 0 var(--edge);
+      /* Always white — overrides root theme vars for all footer children */
+      --color-bg:       #ffffff;
+      --color-fg:       rgb(14,14,12);
+      --color-fg-muted: rgb(74,74,69);
+      --color-fg-dim:   rgb(42,42,37);
+      --color-fg-faint: rgb(26,26,21);
+      --color-border:   rgba(14,14,12,0.12);
+      background: #ffffff;
+    }
+
+    .footer-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 480px;
+    }
+
+    .footer-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 48px 56px 48px 0;
+      border-right: 1px solid var(--color-border);
+      opacity: 0;
+    }
+
+    .footer-right {
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+    }
+
+    .footer-portrait {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    .footer-heading {
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      font-weight: 400;
+      font-size: clamp(22px, 2.917vw, 56px);
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      color: var(--color-fg);
+    }
+
+    .footer-hword {
+      display: inline-block;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .footer-social-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      font-size: clamp(14px, 1.2vw, 18px);
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: var(--color-fg);
+      text-decoration: none;
+      transition: opacity 0.2s ease;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .footer-social-link:last-child { border-bottom: none; }
+    .footer-social-link:hover { opacity: 0.45; }
+
+    .footer-social-arrow {
+      font-size: 11px;
+      opacity: 0.4;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .footer-social-link:hover .footer-social-arrow {
+      opacity: 0.6;
+      transform: translate(2px, -2px);
+    }
+
+    .footer-contact-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      font-size: clamp(13px, 1.1vw, 16px);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--color-fg);
+      text-decoration: none;
+      padding: 12px 24px;
+      border: 1px solid var(--color-border);
+      border-radius: 100px;
+      transition: opacity 0.2s ease;
+    }
+
+    .footer-contact-cta:hover { opacity: 0.45; }
+
+    .footer-copy-bar {
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-fg-muted);
+    }
+
+    @media (max-width: 768px) {
+      .footer-inner {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+      .footer-right {
+        height: 60vw;
+        order: -1;
+      }
+      .footer-left {
+        padding: 40px 0;
+        border-right: none;
+        border-top: 1px solid var(--color-border);
+        gap: 32px;
+      }
+    }
+
+    /* Noise */
+    @keyframes grain {
+      0%         { transform: translate(0, 0); }
+      10%        { transform: translate(-5%, -5%); }
+      20%        { transform: translate(-10%, 5%); }
+      30%        { transform: translate(5%, -10%); }
+      40%        { transform: translate(-5%, 15%); }
+      50%        { transform: translate(-10%, 5%); }
+      60%        { transform: translate(15%, 0); }
+      70%        { transform: translate(0, 10%); }
+      80%        { transform: translate(-15%, 0); }
+      90%        { transform: translate(10%, 5%); }
+      100%       { transform: translate(0, 0); }
+    }
+
+    .noise {
+      position: fixed;
+      top: -100%;
+      left: -100%;
+      width: 300%;
+      height: 300%;
+      z-index: 9000;
+      pointer-events: none;
+      opacity: 0.21;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 256px 256px;
+      animation: grain 0.4s steps(1) infinite;
+    }
+
+    /* ═══════════════════════════════════
+       MOBILE
+    ═══════════════════════════════════ */
+    @media (max-width: 768px) {
+      :root { --edge: 20px; }
+
+      .hero-content-row {
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .hero-photo { width: 100%; }
+
+      .hero-tagline   { font-size: clamp(26px, 6.5vw, 42px); }
+      .footer-heading { font-size: clamp(26px, 6.5vw, 42px); }
+
+      .hero-description p { font-size: 20px; }
+
+      .loader-location { display: none; }
+
+      .nav-desc,
+      .nav-email { display: none; }
+
+      /* Work section: stacked cards, sticky heading same as desktop */
+      .work-section {
+        height: auto;
+        padding: 0 0 80px;
+      }
+      .work-heading {
+        background: transparent;
+        font-size: clamp(36px, 13vw, 56px);
+      }
+      .work-cards-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 52px;
+        padding: 0;
+        align-items: center;
+        background: var(--color-bg);
+      }
+      .work-card {
+        position: relative !important;
+        width: 88% !important;
+        top: auto !important;
+        left: auto !important;
+        right: auto !important;
+        align-self: center;
+        margin: 0;
+      }
+
+      /* Mobile display order: Meta, KBB, Netgear, Spotify, Nike */
+      .work-card[data-card="2"] { order: 1; }
+      .work-card[data-card="1"] { order: 2; }
+      .work-card[data-card="0"] { order: 3; }
+      .work-card[data-card="3"] { order: 4; }
+      .work-card[data-card="4"] { order: 5; }
+
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="noise" aria-hidden="true"></div>
+  <div class="cursor" aria-hidden="true"></div>
+  <div class="cursor-ring" aria-hidden="true"></div>
+
+  <!-- HERO -->
+  <main>
+    <global-nav button-text="Menu" button-href="#"></global-nav>
+
+    <section class="hero-section">
+      <video class="hero-video" autoplay muted loop playsinline aria-hidden="true">
+        <source src="Video/untitled_Kling First & Last Frame_2026-04-21_02-06-07.mp4" type="video/mp4">
+      </video>
+      <!-- Sequence: hidden video seeked by JS, drawn to canvas above loop video -->
+      <video id="seqVideo" muted playsinline preload="auto" style="position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none">
+        <source src="Video/untitled_Kling First & Last Frame_2026-04-21_05-38-07.mp4" type="video/mp4">
+      </video>
+      <canvas id="seqCanvas" aria-hidden="true"></canvas>
+      <div class="hero-overlay" aria-hidden="true"></div>
+      <div class="hero-overlay-top" aria-hidden="true"></div>
+      <div class="hero-color-fade" aria-hidden="true"></div>
+      <div class="hero-content" id="heroContent">
+        <div class="hero-content-top">
+          <p class="hero-tagline">
+            <span class="hero-word">I</span>
+            <span class="hero-word">empower</span>
+            <span class="hero-word">brands</span>
+            <span class="hero-word">to</span>
+            <span class="hero-word">craft</span>
+            <span class="hero-word">memorable</span>
+            <span class="hero-word">experiences</span>
+            <span class="hero-word">that</span>
+            <span class="hero-word">truly</span>
+            <span class="hero-word">make</span>
+            <span class="hero-word">an</span>
+            <span class="hero-word">impact.</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SELECTED WORK -->
+    <section class="work-section">
+      <h2 class="work-heading">
+        <span class="wh-line"><span class="wh-text">Selected</span></span>
+        <span class="wh-line"><span class="wh-text">Work</span></span>
+      </h2>
+
+      <div class="work-cards-wrap">
+
+      <!-- Card 0: Netgear — back left -->
+      <div class="work-card" data-card="0" role="link" tabindex="0" aria-label="Netgear — View Case Study">
+        <div class="work-card-top">
+          <span class="work-card-client">Netgear</span>
+          <p class="work-card-desc">Unified network management for prosumer and enterprise audiences</p>
+        </div>
+        <div class="work-card-image">
+          <img src="Images/Work/Netgear TNS/Insitu Netgear TNS State 1.jpg" alt="Netgear — Total Network Solution" loading="lazy">
+        </div>
+        <div class="work-card-bottom"><span class="work-card-cta">View Case Study →</span></div>
+      </div>
+
+      <!-- Card 1: KBB — mid-left -->
+      <div class="work-card" data-card="1" role="link" tabindex="0" aria-label="Kelley Blue Book — View Case Study">
+        <div class="work-card-top">
+          <span class="work-card-client">Kelley Blue Book</span>
+          <p class="work-card-desc">Redesigning the car-buying experience for digital-first consumers</p>
+        </div>
+        <div class="work-card-image">
+          <img src="Images/Work/KBB Deal Advisor/Insitu Template Single Device Hero.png" alt="Kelley Blue Book — Deal Advisor" loading="lazy">
+        </div>
+        <div class="work-card-bottom"><span class="work-card-cta">View Case Study →</span></div>
+      </div>
+
+      <!-- Card 2: Meta — center, in front of heading -->
+      <div class="work-card" data-card="2" role="link" tabindex="0" aria-label="Meta — View Case Study">
+        <div class="work-card-top">
+          <span class="work-card-client">Meta</span>
+          <p class="work-card-desc">Scaling a global design system for hardware and software products</p>
+        </div>
+        <div class="work-card-image">
+          <img src="Images/Work/Dolly/MDC Quest PDP Hero.jpg" alt="Meta — Dolly Design System" loading="lazy">
+        </div>
+        <div class="work-card-bottom"><span class="work-card-cta">View Case Study →</span></div>
+      </div>
+
+      <!-- Card 3: Spotify — right, front layer (no image yet) -->
+      <div class="work-card" data-card="3" role="link" tabindex="0" aria-label="Spotify — View Case Study">
+        <div class="work-card-top">
+          <span class="work-card-client">Spotify</span>
+          <p class="work-card-desc">Audio-first interaction patterns for a cross-platform listener experience</p>
+        </div>
+        <div class="work-card-image"></div>
+        <div class="work-card-bottom"><span class="work-card-cta">View Case Study →</span></div>
+      </div>
+
+      <!-- Card 4: Nike — far right, back (no image yet) -->
+      <div class="work-card" data-card="4" role="link" tabindex="0" aria-label="Nike — View Case Study">
+        <div class="work-card-top">
+          <span class="work-card-client">Nike</span>
+          <p class="work-card-desc">Design system foundations for a global retail and commerce platform</p>
+        </div>
+        <div class="work-card-image"></div>
+        <div class="work-card-bottom"><span class="work-card-cta">View Case Study →</span></div>
+      </div>
+
+      </div><!-- /.work-cards-wrap -->
+
+    </section>
+
+    <!-- APPROACH -->
+    <section class="approach-section">
+      <div class="approach-inner">
+        <div class="approach-heading-col">
+          <h2 class="approach-heading">
+            <span class="approach-line"><span class="approach-text">Approach</span></span>
+          </h2>
+        </div>
+        <div class="approach-body-wrap">
+          <!-- Inner div is the positioning context — ghost and type start at same point -->
+          <div class="approach-body-inner">
+            <p class="approach-body-ghost" aria-hidden="true">I think systems thinking is a craft, not a deliverable. The most interesting work happens at the seam between design and engineering — where decisions about tokens, components, and patterns quietly determine what a product can become. My job is to make those decisions with care, and to make the result feel human on the other side.</p>
+            <p class="approach-body-type"></p>
+          </div>
+          <p class="approach-skills-label">Disciplines</p>
+          <ul class="approach-skills">
+            <li class="approach-skill-item">Product Strategy</li>
+            <li class="approach-skill-item">Design Systems</li>
+            <li class="approach-skill-item">Interaction Design</li>
+            <li class="approach-skill-item">User Research</li>
+            <li class="approach-skill-item">Prototyping</li>
+            <li class="approach-skill-item">Design Tokens &amp; Variables</li>
+            <li class="approach-skill-item">Facilitation &amp; Workshops</li>
+            <li class="approach-skill-item">Cross-functional Collaboration</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRUSTED BY -->
+    <section class="trusted-section">
+
+      <div class="trusted-inner">
+        <p class="ts-tagline">
+          <span class="ts-word">Embedded</span>
+          <span class="ts-word">with</span>
+          <span class="ts-word">the</span>
+          <span class="ts-word">product</span>
+          <span class="ts-word">teams</span>
+          <span class="ts-word">designing</span>
+          <span class="ts-word">at</span>
+          <span class="ts-word">scale</span>
+          <span class="ts-word">—</span>
+          <span class="ts-word">consumer,</span>
+          <span class="ts-word">platform,</span>
+          <span class="ts-word">and</span>
+          <span class="ts-word">enterprise.</span>
+        </p>
+      </div>
+
+      <div class="marquee-wrap">
+        <div class="marquee-track">
+
+          <div class="marquee-set" aria-hidden="false">
+            <img class="logo-img" src="Images/Clients/01_Meta 1 [Vectorized].svg" alt="Meta">
+            <img class="logo-img" src="Images/Clients/Redbull Black and White copy.svg" alt="Red Bull">
+            <img class="logo-img" src="Images/Clients/03_NETGEAR 1 [Vectorized].svg" alt="Netgear">
+            <img class="logo-img" src="Images/Clients/image 1 [Vectorized].svg" alt="Oculus">
+          </div>
+
+          <div class="marquee-set" aria-hidden="true">
+            <img class="logo-img" src="Images/Clients/01_Meta 1 [Vectorized].svg" alt="">
+            <img class="logo-img" src="Images/Clients/Redbull Black and White copy.svg" alt="">
+            <img class="logo-img" src="Images/Clients/03_NETGEAR 1 [Vectorized].svg" alt="">
+            <img class="logo-img" src="Images/Clients/image 1 [Vectorized].svg" alt="">
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+  <footer class="site-footer" id="siteFooter">
+    <div class="footer-inner">
+
+      <!-- Left: heading, social links, contact -->
+      <div class="footer-left" id="footerLeft">
+        <p class="footer-heading">
+          <span class="footer-hword">Let's</span>
+          <span class="footer-hword">work</span>
+          <span class="footer-hword">together.</span>
+        </p>
+
+        <div class="footer-links">
+          <a href="https://linkedin.com/in/joshgrieve" class="footer-social-link" data-cursor="hover" target="_blank" rel="noopener">
+            <span class="footer-social-text" data-final="LinkedIn">LinkedIn</span>
+            <span class="footer-social-arrow">↗</span>
+          </a>
+          <a href="https://instagram.com/joshgrieve" class="footer-social-link" data-cursor="hover" target="_blank" rel="noopener">
+            <span class="footer-social-text" data-final="Instagram">Instagram</span>
+            <span class="footer-social-arrow">↗</span>
+          </a>
+          <a href="https://x.com/joshgrieve" class="footer-social-link" data-cursor="hover" target="_blank" rel="noopener">
+            <span class="footer-social-text" data-final="X / Twitter">X / Twitter</span>
+            <span class="footer-social-arrow">↗</span>
+          </a>
+        </div>
+
+        <a href="mailto:joshgrieve@gmail.com" class="footer-contact-cta" data-cursor="hover">
+          Contact Me ↗
+        </a>
+
+        <div class="footer-copy-bar">© 2026 Josh Grieve</div>
+      </div>
+
+      <!-- Right: portrait -->
+      <div class="footer-right" id="footerRight">
+        <img src="Images/Hero_Img_Josh.jpg" alt="Josh Grieve" class="footer-portrait" loading="lazy">
+      </div>
+
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <script>
+    (function() {
+      gsap.registerPlugin(ScrollTrigger);
+
+      var mm = gsap.matchMedia();
+
+      /* Cursor */
+      var cursorDot  = document.querySelector('.cursor');
+      var cursorRing = document.querySelector('.cursor-ring');
+      var cx = -100, cy = -100, rx = -100, ry = -100, tx = -100, ty = -100;
+
+      if (!window.matchMedia('(pointer: coarse)').matches &&
+          !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.addEventListener('mousemove', function(e) { tx = e.clientX; ty = e.clientY; });
+
+        function tickCursor() {
+          cx += (tx - cx) * 0.18;
+          cy += (ty - cy) * 0.18;
+          cursorDot.style.transform = 'translate3d(' + (cx - 4) + 'px,' + (cy - 4) + 'px,0)';
+          rx += (tx - rx) * 0.09;
+          ry += (ty - ry) * 0.09;
+          var rs = cursorRing.classList.contains('hover') ? 40 : 20;
+          cursorRing.style.transform = 'translate3d(' + (rx - rs) + 'px,' + (ry - rs) + 'px,0)';
+          requestAnimationFrame(tickCursor);
+        }
+        tickCursor();
+
+        document.querySelectorAll('[data-cursor]').forEach(function(el) {
+          el.addEventListener('mouseenter', function() { cursorRing.classList.add(el.dataset.cursor); });
+          el.addEventListener('mouseleave', function() { cursorRing.className = 'cursor-ring'; });
+        });
+      }
+
+      /* GSAP owns initial transform state for intro-animated elements.
+         CSS keeps opacity:0 for flash prevention; GSAP owns the transforms. */
+      gsap.set('.hero-nav > *', { autoAlpha: 0, y: 8  });
+      gsap.set('.hero-word',    { autoAlpha: 0, y: 14 });
+      gsap.set('.lm-word',      { autoAlpha: 0, y: 8  });
+
+      /* Hero reveal */
+      function revealHero() {
+        var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        function dur(n, r) { return reduceMotion ? (r !== undefined ? r : 0) : n; }
+
+        var colorFade      = document.querySelector('.hero-color-fade');
+        var navItems       = document.querySelectorAll('.hero-nav > *');
+        var words          = document.querySelectorAll('.hero-word');
+        var learnMoreWords = document.querySelectorAll('.lm-word');
+
+        gsap.timeline({ onComplete: setupScrollAnimations })
+          .to(colorFade,      { autoAlpha: 0, duration: dur(1.4, 0.01), ease: 'power2.inOut' })
+          .to(navItems,       { autoAlpha: 1, y: 0, duration: dur(0.75, 0.01), stagger: reduceMotion ? 0 : 0.09, ease: 'power2.out' }, '-=0.6')
+          .to(words,          { autoAlpha: 1, y: 0, duration: dur(0.55, 0.01), stagger: 0.045, ease: 'power2.out' }, '<')
+          .to(learnMoreWords, { autoAlpha: 1, y: 0, duration: dur(0.5,  0.01), stagger: 0.1,   ease: 'power2.out' }, '-=0.25');
+      }
+
+      revealHero();
+
+      /* Scroll animations — runs once after intro completes */
+      function setupScrollAnimations() {
+        var heroSection = document.querySelector('.hero-section');
+        var heroContent = document.getElementById('heroContent');
+        var heroVideo   = document.querySelector('.hero-video');
+        var seqVideo    = document.getElementById('seqVideo');
+        var seqCanvas   = document.getElementById('seqCanvas');
+        var workSection = document.querySelector('.work-section');
+        var cards       = document.querySelectorAll('.work-card');
+        var siteFooter  = document.getElementById('siteFooter');
+
+        /* Canvas */
+        var ctx2d = seqCanvas.getContext('2d');
+
+        function sizeCanvas() {
+          seqCanvas.width  = window.innerWidth;
+          seqCanvas.height = window.innerHeight;
+        }
+        sizeCanvas();
+
+        function drawCover() {
+          if (seqVideo.readyState < 2) return;
+          var vw = seqVideo.videoWidth, vh = seqVideo.videoHeight;
+          if (!vw || !vh) return;
+          var cw = seqCanvas.width, ch = seqCanvas.height;
+          var scale = Math.max(cw / vw, ch / vh);
+          var dw = vw * scale, dh = vh * scale;
+          ctx2d.drawImage(seqVideo, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+        }
+
+        var pendingTime = null, seekInFlight = false;
+
+        function onFrameDecoded() {
+          drawCover();
+          seekInFlight = false;
+          if (pendingTime !== null) {
+            var t = pendingTime; pendingTime = null; doSeek(t);
+          }
+        }
+
+        function doSeek(t) {
+          seekInFlight = true;
+          seqVideo.currentTime = t;
+          if (seqVideo.requestVideoFrameCallback) {
+            seqVideo.requestVideoFrameCallback(onFrameDecoded);
+          } else {
+            seqVideo.addEventListener('seeked', function onSeeked() {
+              seqVideo.removeEventListener('seeked', onSeeked);
+              onFrameDecoded();
+            });
+          }
+        }
+
+        function seekTo(t, mobile) {
+          if (!seqVideo.duration) return;
+          t = Math.max(0, Math.min(t, seqVideo.duration));
+          if (mobile && seqVideo.currentTime && Math.abs(seqVideo.currentTime - t) < 0.1) return;
+          if (seekInFlight) { pendingTime = t; } else { doSeek(t); }
+        }
+
+        /* Safari requires a play() before seeking is reliable on a muted video */
+        seqVideo.load();
+        seqVideo.addEventListener('loadeddata', function() {
+          var p = seqVideo.play();
+          if (p !== undefined) {
+            p.then(function() { seqVideo.pause(); seqVideo.currentTime = 0; doSeek(0); })
+             .catch(function() { doSeek(0); });
+          } else {
+            doSeek(0);
+          }
+        }, { once: true });
+
+        /* Work cards: split text into spans + add click handlers (DOM mutation, runs once) */
+        cards.forEach(function(card) {
+          card.querySelectorAll('.work-card-client, .work-card-desc, .work-card-cta').forEach(function(el) {
+            el.innerHTML = el.textContent.trim().split(/\s+/).map(function(w) {
+              return '<span class="card-word">' + w + '</span>';
+            }).join(' ');
+          });
+
+          card.style.cursor = 'pointer';
+          function activateCard() {
+            document.querySelectorAll('.work-card img').forEach(function(img) {
+              img.style.viewTransitionName = 'none';
+            });
+            var img = card.querySelector('img');
+            if (img) img.style.viewTransitionName = 'hero-image';
+            window.location.href = 'case-study-template.html';
+          }
+          card.addEventListener('click', activateCard);
+          card.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activateCard(); }
+          });
+        });
+
+        /* Layout measurements — single debounced resize handler for all of them */
+        function updateWorkMargin() {
+          workSection.style.marginTop = '-' + heroSection.offsetHeight + 'px';
+        }
+        function setSiteFooterPad() {
+          if (siteFooter) document.body.style.paddingBottom = siteFooter.offsetHeight + 'px';
+        }
+        updateWorkMargin();
+        setSiteFooterPad();
+
+        var resizeTimer;
+        window.addEventListener('resize', function() {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(function() {
+            sizeCanvas();
+            updateWorkMargin();
+            setSiteFooterPad();
+          }, 100);
+        });
+
+        /* Color lerp helper */
+        function lerpHex(r1,g1,b1, r2,g2,b2, t) {
+          var r = Math.round(r1+(r2-r1)*t), g = Math.round(g1+(g2-g1)*t), b = Math.round(b1+(b2-b1)*t);
+          return '#'+r.toString(16).padStart(2,'0')+g.toString(16).padStart(2,'0')+b.toString(16).padStart(2,'0');
+        }
+
+        /* -----------------------------------------------------------------------
+           matchMedia context — all breakpoint-conditional scroll animations live
+           here so they auto-revert and recreate when the breakpoint changes.
+        ----------------------------------------------------------------------- */
+        mm.add({
+          isDesktop:    '(min-width: 769px)',
+          isMobile:     '(max-width: 768px)',
+          reduceMotion: '(prefers-reduced-motion: reduce)'
+        }, function(ctx) {
+          var isDesktop    = ctx.conditions.isDesktop;
+          var isMobile     = ctx.conditions.isMobile;
+          var reduceMotion = ctx.conditions.reduceMotion;
+          function dur(n, r) { return reduceMotion ? (r !== undefined ? r : 0) : n; }
+
+          /* Initial states — owned by this context, auto-reverted on breakpoint flip */
+          gsap.set('.wh-text',         { autoAlpha: 0, scale: 0.85 });
+          gsap.set('.ts-word',         { autoAlpha: 0, y: 14 });
+          gsap.set('.footer-hword',    { autoAlpha: 0, y: 14 });
+          gsap.set('.approach-text',   { autoAlpha: 0, yPercent: 110 });
+          gsap.set('.footer-portrait', { scale: 1.04 });
+          gsap.set('#footerLeft',      { autoAlpha: 0, y: 24 });
+          gsap.set('#footerRight',     { autoAlpha: 0 });
+          gsap.set('.card-word',       { autoAlpha: 0, y: 9 });
+
+          var heroOverlay    = heroSection.querySelector('.hero-overlay');
+          var heroOverlayTop = heroSection.querySelector('.hero-overlay-top');
+          var heroColorFade  = heroSection.querySelector('.hero-color-fade');
+          var whTexts        = document.querySelectorAll('.wh-text');
+          var headingFired   = false;
+          var canvasVisible  = false;
+
+          /* Hero: content drifts up on scroll */
+          gsap.to(heroContent, {
+            y: -100, ease: 'none',
+            scrollTrigger: {
+              trigger: heroSection, start: 'top top', end: '+=130%',
+              scrub: true, invalidateOnRefresh: true
+            }
+          });
+
+          /* Hero: words stagger-fade out */
+          gsap.to(document.querySelectorAll('.hero-word'), {
+            autoAlpha: 0,
+            stagger: { each: 0.06, from: 'start' },
+            ease: 'none',
+            scrollTrigger: {
+              trigger: heroSection, start: '+=30%', end: '+=90%',
+              scrub: true, invalidateOnRefresh: true
+            }
+          });
+
+          /* Learn more: fades out */
+          var learnMoreEl = document.querySelector('.hero-learn-more');
+          if (learnMoreEl) {
+            gsap.to(learnMoreEl, {
+              autoAlpha: 0, y: -12, ease: 'none',
+              scrollTrigger: {
+                trigger: heroSection, start: '+=90%', end: '+=110%',
+                scrub: true, invalidateOnRefresh: true
+              }
+            });
+          }
+
+          /* Hero pin */
+          ScrollTrigger.create({
+            trigger: heroSection,
+            start: 'top top',
+            end: isMobile ? '+=130%' : '+=200%',
+            pin: true,
+            onUpdate: function(self) {
+              var p = self.progress;
+
+              var canvasOp;
+              if      (p <= 0.005) { canvasOp = 0; }
+              else if (p < 0.88)   { canvasOp = 1; }
+              else                 { canvasOp = 1 - ((p - 0.88) / 0.12); }
+              seqCanvas.style.opacity = canvasOp;
+              canvasVisible = canvasOp > 0.01;
+
+              heroVideo.style.opacity      = p > 0.005 ? '0' : '1';
+              heroOverlay.style.opacity    = p < 0.88  ? '1' : '0';
+              heroOverlayTop.style.opacity = p < 0.88  ? '1' : '0';
+              if (!isMobile) heroColorFade.style.opacity = '0';
+
+              if (canvasVisible) seekTo(p * seqVideo.duration, isMobile);
+
+              if (p >= 0.85 && !headingFired) {
+                headingFired = true;
+                gsap.to(whTexts, { autoAlpha: 1, scale: 1, duration: 0.8, stagger: 0.14, ease: 'power3.out' });
+              } else if (p < 0.80 && headingFired) {
+                headingFired = false;
+                gsap.set(whTexts, { autoAlpha: 0, scale: 0.85 });
+              }
+            }
+          });
+
+          /* Work cards: batch word reveal */
+          ScrollTrigger.batch('.work-card', {
+            start: 'top 92%',
+            invalidateOnRefresh: true,
+            onEnter: function(batch) {
+              batch.forEach(function(card) {
+                gsap.to(card.querySelectorAll('.card-word'), {
+                  autoAlpha: 1, y: 0, duration: 0.35, stagger: 0.032, ease: 'power2.out'
+                });
+              });
+            },
+            onLeaveBack: function(batch) {
+              batch.forEach(function(card) {
+                gsap.set(card.querySelectorAll('.card-word'), { autoAlpha: 0, y: 9 });
+              });
+            }
+          });
+
+          /* Mobile: heading exits when third card enters */
+          if (isMobile) {
+            ScrollTrigger.create({
+              trigger: document.querySelector('.work-card[data-card="0"]'),
+              start: 'top 80%',
+              onEnter:     function() { gsap.to(whTexts, { autoAlpha: 0, scale: 0.85, duration: 0.7, stagger: 0.1, ease: 'power3.in' }); },
+              onLeaveBack: function() { gsap.to(whTexts, { autoAlpha: 1, scale: 1,    duration: 0.7, stagger: 0.1, ease: 'power3.out' }); }
+            });
+          }
+
+          /* Desktop: card parallax */
+          if (isDesktop) {
+            [ [cards[0],  520], [cards[1],  300], [cards[2], -580],
+              [cards[3], -460], [cards[4],  400] ].forEach(function(d) {
+              gsap.to(d[0], {
+                y: d[1], ease: 'none',
+                scrollTrigger: {
+                  trigger: workSection, start: 'top bottom', end: 'bottom top',
+                  scrub: true, invalidateOnRefresh: true
+                }
+              });
+            });
+          }
+
+          /* Approach section */
+          var approachSection   = document.querySelector('.approach-section');
+          var approachHeadingEl = document.querySelector('.approach-heading');
+          var approachText      = document.querySelector('.approach-text');
+          var approachTypeEl    = document.querySelector('.approach-body-type');
+          var approachBodyWrap  = document.querySelector('.approach-body-wrap');
+
+          if (isDesktop) {
+            gsap.set(approachHeadingEl, { x: '36vw', autoAlpha: 0.3 });
+            gsap.set(approachBodyWrap,  { x: '-36vw', autoAlpha: 0.3 });
+
+            gsap.to(approachHeadingEl, {
+              x: 0, autoAlpha: 1, ease: 'expo.inOut',
+              scrollTrigger: { trigger: approachSection, start: 'top 90%', end: 'top 40%', scrub: 2, invalidateOnRefresh: true }
+            });
+            gsap.to(approachBodyWrap, {
+              x: 0, autoAlpha: 1, ease: 'expo.inOut',
+              scrollTrigger: { trigger: approachSection, start: 'top 90%', end: 'top 40%', scrub: 2, invalidateOnRefresh: true }
+            });
+
+            gsap.set(approachText, { scale: 0.92 });
+            gsap.to(approachText, {
+              yPercent: 0, autoAlpha: 1, scale: 1,
+              duration: dur(1.4, 0.01), ease: 'expo.out',
+              scrollTrigger: { trigger: approachSection, start: 'top 55%', toggleActions: 'play none none none' }
+            });
+
+            ScrollTrigger.create({
+              trigger: approachSection,
+              start: 'top top', end: 'bottom bottom',
+              pin: approachHeadingEl, pinSpacing: false
+            });
+          }
+
+          if (isMobile) {
+            gsap.to(approachText, {
+              yPercent: 0, autoAlpha: 1,
+              duration: dur(0.85, 0.01), ease: 'expo.out',
+              scrollTrigger: { trigger: approachSection, start: 'top 80%', toggleActions: 'play none none none' }
+            });
+          }
+
+          /* Theme crossfade: dark to light */
+          var lastThemeP1 = -1;
+          ScrollTrigger.create({
+            trigger: approachSection,
+            start: isMobile ? 'top 60%' : 'top 85%',
+            end:   isMobile ? 'top 5%'  : 'top 15%',
+            scrub: true,
+            onUpdate: function(self) {
+              var p = self.progress;
+              if (Math.abs(p - lastThemeP1) < 0.005) return;
+              lastThemeP1 = p;
+              var root = document.documentElement;
+              root.style.setProperty('--color-bg',       lerpHex(14,14,12,   245,244,240, p));
+              root.style.setProperty('--color-fg',       lerpHex(245,244,240, 14,14,12,   p));
+              root.style.setProperty('--color-fg-muted', lerpHex(138,138,133, 74,74,69,   p));
+              root.style.setProperty('--color-fg-dim',   lerpHex(90,90,85,   42,42,37,   p));
+              root.style.setProperty('--color-fg-faint', lerpHex(58,58,53,   26,26,21,   p));
+              var bR = Math.round(245+(14-245)*p), bG = Math.round(244+(14-244)*p), bB = Math.round(240+(12-240)*p);
+              root.style.setProperty('--color-border', 'rgba('+bR+','+bG+','+bB+','+(0.15+(0.12-0.15)*p).toFixed(3)+')');
+            }
+          });
+
+          /* Approach: skills list */
+          var approachSkillsLabel = document.querySelector('.approach-skills-label');
+          var approachSkillsList  = document.querySelector('.approach-skills');
+          var approachSkillItems  = document.querySelectorAll('.approach-skill-item');
+
+          gsap.set([approachSkillsLabel, approachSkillItems], { autoAlpha: 0, x: 48 });
+
+          var skillsTl = gsap.timeline({ paused: true })
+            .to(approachSkillsList,  { autoAlpha: 1, duration: 0.1, ease: 'none' }, 0)
+            .to(approachSkillsLabel, { autoAlpha: 1, x: 0, duration: dur(0.7, 0.01), ease: 'expo.out' }, 0)
+            .to(approachSkillItems,  { autoAlpha: 1, x: 0, stagger: 0.09, duration: dur(0.75, 0.01), ease: 'expo.out' }, 0.18);
+
+          ScrollTrigger.create({
+            trigger: isMobile ? approachSkillsList : approachSection,
+            start:   isMobile ? 'top 85%'         : 'top -72%',
+            onEnter:     function() { skillsTl.play(); },
+            onLeaveBack: function() { skillsTl.reverse(); }
+          });
+
+          /* Approach: typewriter */
+          var approachBodyText = 'I think systems thinking is a craft, not a deliverable. The most interesting work happens at the seam between design and engineering — where decisions about tokens, components, and patterns quietly determine what a product can become. My job is to make those decisions with care, and to make the result feel human on the other side.';
+          ScrollTrigger.create({
+            trigger: approachSection,
+            start: isMobile ? 'top 75%' : 'top 5%',
+            end:   isMobile ? 'top -10%' : 'top -90%',
+            scrub: 1,
+            onUpdate: function(self) {
+              approachTypeEl.textContent = approachBodyText.substring(0, Math.floor(self.progress * approachBodyText.length));
+            }
+          });
+
+          /* Trusted By: theme crossfade light to dark */
+          var trustedSection = document.querySelector('.trusted-section');
+          var lastThemeP2    = -1;
+
+          ScrollTrigger.create({
+            trigger: trustedSection,
+            start: isMobile ? 'top 65%' : 'top 60%',
+            end:   isMobile ? 'top 10%' : 'top -10%',
+            scrub: true,
+            onUpdate: function(self) {
+              var p = self.progress;
+              if (Math.abs(p - lastThemeP2) < 0.005) return;
+              lastThemeP2 = p;
+              var root = document.documentElement;
+              root.style.setProperty('--color-bg',       lerpHex(245,244,240, 14,14,12,   p));
+              root.style.setProperty('--color-fg',       lerpHex(14,14,12,   245,244,240, p));
+              root.style.setProperty('--color-fg-muted', lerpHex(74,74,69,   138,138,133, p));
+              root.style.setProperty('--color-fg-dim',   lerpHex(42,42,37,   90,90,85,   p));
+              root.style.setProperty('--color-fg-faint', lerpHex(26,26,21,   58,58,53,   p));
+              var bR = Math.round(14+(245-14)*p), bG = Math.round(14+(244-14)*p), bB = Math.round(12+(240-12)*p);
+              root.style.setProperty('--color-border', 'rgba('+bR+','+bG+','+bB+','+(0.12+(0.15-0.12)*p).toFixed(3)+')');
+            }
+          });
+
+          gsap.to(document.querySelectorAll('.ts-word'), {
+            autoAlpha: 1, y: 0,
+            duration: dur(0.55, 0.01), stagger: 0.045, ease: 'power2.out',
+            scrollTrigger: { trigger: trustedSection, start: 'top 55%', toggleActions: 'play none none reset' }
+          });
+
+          /* Footer reveal */
+          if (siteFooter) {
+            var footerLeft        = document.getElementById('footerLeft');
+            var footerRight       = document.getElementById('footerRight');
+            var footerSocialTexts = document.querySelectorAll('.footer-social-text');
+            var footerHWords      = document.querySelectorAll('.footer-hword');
+
+            var scrambleCharset = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#@$%&!';
+            function scrambleText(el, durationMs) {
+              var final = el.dataset.final, startTime = null;
+              el.textContent = Array.from(final).map(function(c) {
+                return c === ' ' ? ' ' : scrambleCharset[Math.floor(Math.random() * scrambleCharset.length)];
+              }).join('');
+              function frame(ts) {
+                if (!startTime) startTime = ts;
+                var progress = Math.min((ts - startTime) / durationMs, 1);
+                var revealed = Math.floor(progress * final.length);
+                var out = '';
+                for (var i = 0; i < final.length; i++) {
+                  if (final[i] === ' ') out += ' ';
+                  else if (i < revealed) out += final[i];
+                  else out += scrambleCharset[Math.floor(Math.random() * scrambleCharset.length)];
+                }
+                el.textContent = out;
+                if (progress < 1) requestAnimationFrame(frame); else el.textContent = final;
+              }
+              requestAnimationFrame(frame);
+            }
+
+            var footerEntered = false;
+            ScrollTrigger.create({
+              trigger: document.querySelector('main'),
+              start: 'bottom bottom',
+              onEnter: function() {
+                if (footerEntered) return;
+                footerEntered = true;
+                gsap.to(footerLeft,  { autoAlpha: 1, y: 0, duration: dur(0.75, 0.01), ease: 'power2.out' });
+                gsap.to(footerHWords,{ autoAlpha: 1, y: 0, duration: dur(0.55, 0.01), stagger: 0.07, ease: 'power2.out', delay: 0.05 });
+                gsap.to(footerRight, { autoAlpha: 1, duration: dur(1.1, 0.01), ease: 'power2.out', delay: 0.15 });
+                gsap.to('.footer-portrait', { scale: 1, duration: dur(1.4, 0.01), ease: 'expo.out', delay: 0.15 });
+                if (!reduceMotion) {
+                  footerSocialTexts.forEach(function(el, i) {
+                    setTimeout(function() { scrambleText(el, 700); }, 350 + i * 140);
+                  });
+                }
+              }
+            });
+          }
+
+          ScrollTrigger.refresh();
+
+        }); // end mm.add()
+
+      } // end setupScrollAnimations()
+
+    })();
+  </script>
+
+</body>
+</html>
